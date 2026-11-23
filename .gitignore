@@ -1,0 +1,21 @@
+# Секреты и ключи
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+id_rsa*
+id_ed25519*
+id_ecdsa*
+.ssh/
+secrets/
+
+# Мусор ОС
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Архивы
+*.zip

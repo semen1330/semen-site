@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d12">
+<meta name="description" content="Семён Studio — сайты, лендинги и Telegram-боты для небольшого бизнеса. Один человек, без посредников.">
+<title>Семён Studio — сайты, лендинги и боты</title>
+<!--
+  Витрина студии. Отдельная страница, тоже одним файлом: HTML + CSS внутри.
+  Картинки лежат в ../assets/ — на сервере это /var/www/semen/assets/.
+  Что поменять на своё:
+  1) <h1> и .lead — название студии и первая фраза.
+  2) .service — направления работы (карточку можно удалить целиком).
+  3) .work — работы: <img src>, .brand и <h3>.
+  4) Ссылку Telegram в блоке #contact — на свой ник: https://t.me/твой_ник.
+-->
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #141821;
+    --panel-hi: #1a2030;
+    --line: #252c3b;
+    --fg: #f2f4f9;
+    --muted: #9aa3b5;
+    --accent: #ffd166;
+    --on-accent: #1c1607;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    background-image: radial-gradient(1000px 520px at 85% -10%, rgba(255, 209, 102, .09), transparent 62%);
+    color: var(--fg);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 32px); }
+
+  /* ---- Верхняя полоса: назад на визитку ---- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .back {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 14px;
+    transition: color .25s ease;
+  }
+  .back:hover { color: var(--accent); }
+  .topbar .mark {
+    font: 600 12px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* ---- Первый экран ---- */
+  .hero { padding: clamp(40px, 8vw, 88px) 0 clamp(32px, 5vw, 56px); }
+  .kicker {
+    margin: 0 0 18px;
+    font-size: 13px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(42px, 9vw, 88px);
+    line-height: .95;
+    letter-spacing: -.035em;
+    font-weight: 800;
+  }
+  h1 span { color: var(--accent); }
+  .lead {
+    margin: 22px 0 0;
+    max-width: 56ch;
+    font-size: clamp(17px, 2.2vw, 20px);
+    color: var(--muted);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 22px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-weight: 600;
+    font-size: 16px;
+    text-decoration: none;
+    transition: transform .25s ease, background .25s ease, border-color .25s ease, color .25s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover { background: #ffdf8f; }
+  .btn-ghost { border-color: var(--line); color: var(--fg); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .hero-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: clamp(32px, 5vw, 56px);
+    border-radius: 24px;
+  }
+
+  /* ---- Заголовки секций ---- */
+  .section { padding: clamp(40px, 7vw, 76px) 0; border-top: 1px solid var(--line); }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  h2 { margin: 0; font-size: clamp(24px, 4vw, 34px); letter-spacing: -.02em; }
+  .count {
+    color: var(--muted);
+    font: 600 13px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  /* ---- Направления ---- */
+  .services {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  }
+  .service {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 20px 24px;
+    transition: transform .25s ease, border-color .25s ease;
+  }
+  .service:hover { transform: translateY(-3px); border-color: #39435a; }
+  .service-icon-wrap {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255, 209, 102, .22);
+    border-radius: 12px;
+    background: rgba(255, 209, 102, .08);
+  }
+  .service-icon {
+    width: 28px;
+    height: 28px;
+    color: var(--accent);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .service h3 { margin: 0 0 6px; font-size: 19px; letter-spacing: -.01em; }
+  .service p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+
+  /* ---- Как идёт работа ---- */
+  .steps {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    counter-reset: step;
+  }
+  .step {
+    position: relative;
+    padding: 22px 20px 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, var(--panel-hi), var(--panel));
+  }
+  .step::before {
+    counter-increment: step;
+    content: "0" counter(step);
+    display: block;
+    margin-bottom: 12px;
+    font: 800 28px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: -.04em;
+    color: rgba(255, 209, 102, .45);
+  }
+  .step h3 { margin: 0 0 6px; font-size: 18px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* ---- Работы ---- */
+  .works {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+  .work {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px 10px 18px;
+    transition: transform .25s ease, border-color .25s ease;
+  }
+  .work:hover { transform: translateY(-3px); border-color: #39435a; }
+  .shot {
+    position: relative;
+    display: block;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    border: 1px solid #232a38;
+    border-radius: 12px;
+    background: radial-gradient(120% 120% at 20% 0%, #232b3d 0%, #151a26 55%, #10141d 100%);
+    text-decoration: none;
+    transition: border-color .25s ease;
+  }
+  .shot:hover { border-color: #3f4a63; }
+  .shot .ph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #5b657c;
+    font-size: 12px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
+  .shot img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    transition: transform .25s ease;
+  }
+  .shot:hover img { transform: scale(1.02); }
+  .shot .idx {
+    position: absolute;
+    z-index: 2;
+    top: 8px;
+    left: 12px;
+    font: 800 40px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: -.04em;
+    color: rgba(255, 209, 102, .28);
+    pointer-events: none;
+  }
+  .brand {
+    margin: 14px 6px 0;
+    color: var(--accent);
+    font: 600 12px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .work h3 { margin: 6px 6px 4px; font-size: 18px; line-height: 1.35; letter-spacing: -.01em; }
+  .work p.note { margin: 0 6px; color: var(--muted); font-size: 14px; }
+
+  /* ---- Контакт ---- */
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: clamp(24px, 4vw, 40px);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: linear-gradient(180deg, var(--panel-hi), var(--panel));
+    margin-bottom: clamp(40px, 7vw, 72px);
+  }
+  .contact h2 { font-size: clamp(22px, 3.4vw, 30px); }
+  .contact .lead { margin: 10px 0 0; font-size: 16px; }
+  .contact-mail {
+    display: inline-block;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 15px;
+    text-decoration: none;
+    border-bottom: 1px dashed #39435a;
+  }
+  .contact-mail:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ---- Подвал ---- */
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 24px 0 40px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+
+  @media (max-width: 620px) {
+    .steps { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .actions .btn { flex: 1 1 100%; }
+    .contact { align-items: flex-start; }
+    .contact .btn { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .btn, .work, .shot, .service, .back { transition: none; }
+    .btn:hover, .work:hover, .service:hover { transform: none; }
+    .shot img { transition: none; }
+    .shot:hover img { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar wrap">
+  <a class="back" href="../index.html">← Семён</a>
+  <span class="mark">studio</span>
+</div>
+
+<main class="wrap">
+
+  <header class="hero">
+    <p class="kicker">сайты · лендинги · боты</p>
+    <h1>Семён.<br><span>Studio.</span></h1>
+    <p class="lead">Небольшая студия одного человека: собираю сайты, в которые верят. Понятная структура, аккуратная вёрстка, запуск без лишних людей в цепочке.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#contact">Обсудить проект</a>
+      <a class="btn btn-ghost" href="#works">Смотреть работы</a>
+    </div>
+    <img class="hero-photo" src="../assets/hero-vibe.webp"
+         alt="Абстрактная 3D-иллюстрация: светящаяся сфера над городом"
+         width="1024" height="1024" loading="eager" decoding="async">
+  </header>
+
+  <section class="section" id="services" aria-labelledby="services-title">
+    <div class="section-head">
+      <h2 id="services-title">Чем занимаемся</h2>
+      <span class="count">04 направления</span>
+    </div>
+
+    <div class="services">
+      <article class="service">
+        <div class="service-icon-wrap">
+          <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect width="20" height="14" x="2" y="3" rx="2"/>
+            <line x1="8" x2="16" y1="21" y2="21"/>
+            <line x1="12" x2="12" y1="17" y2="21"/>
+          </svg>
+        </div>
+        <h3>Сайты-визитки</h3>
+        <p>Одна страница, которая за 10 секунд объясняет, кто ты и почему с тобой стоит работать.</p>
+      </article>
+
+      <article class="service">
+        <div class="service-icon-wrap">
+          <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/>
+            <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+            <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/>
+            <path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/>
+          </svg>
+        </div>
+        <h3>Лендинги</h3>
+        <p>Оффер, блоки, форма заявки — страница под запуск, где каждый экран ведёт к действию.</p>
+      </article>
+
+      <article class="service">
+        <div class="service-icon-wrap">
+          <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 8V4H8"/>
+            <rect width="16" height="12" x="4" y="8" rx="2"/>
+            <path d="M2 14h2"/>
+            <path d="M20 14h2"/>
+            <path d="M15 13v2"/>
+            <path d="M9 13v2"/>
+          </svg>
+        </div>
+        <h3>Telegram-боты</h3>
+        <p>Приём заявок, ответы на частые вопросы, уведомления. Подключаю к сайту и настраиваю сценарий.</p>
+      </article>
+
+      <!-- Если айдентикой не занимаешься — удали этот <article> целиком. -->
+      <article class="service">
+        <div class="service-icon-wrap">
+          <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 3v18"/>
+            <path d="M5 8l7-5 7 5"/>
+            <path d="M5 16l7 5 7-5"/>
+          </svg>
+        </div>
+        <h3>Айдентика</h3>
+        <p>Логотип, шрифтовая пара, акцентный цвет — чтобы сайт и соцсети выглядели одной семьёй.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="process" aria-labelledby="process-title">
+    <div class="section-head">
+      <h2 id="process-title">Как идёт работа</h2>
+      <span class="count">3 шага</span>
+    </div>
+
+    <div class="steps">
+      <article class="step">
+        <h3>Бриф</h3>
+        <p>15 минут в переписке: что делаешь, для кого, какое действие должен сделать посетитель.</p>
+      </article>
+      <article class="step">
+        <h3>Сборка</h3>
+        <p>Собираю страницу и показываю на телефоне и на компьютере. Правки — по ходу, без сюрпризов в конце.</p>
+      </article>
+      <article class="step">
+        <h3>Запуск</h3>
+        <p>Заливаю на твой домен, проверяю скорость и мобильный вид. Показываю, как менять тексты самому.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="works" aria-labelledby="works-title">
+    <div class="section-head">
+      <h2 id="works-title">Работы</h2>
+      <span class="count">01 — 02</span>
+    </div>
+
+    <div class="works">
+      <article class="work">
+        <a class="shot" href="../assets/botflow.webp" target="_blank" rel="noopener" aria-label="Открыть скриншот сайта BotFlow">
+          <span class="ph">скриншот</span>
+          <span class="idx">01</span>
+          <img src="../assets/botflow.webp" alt="BotFlow — Telegram-боты и сайты для бизнеса за 20 минут" loading="lazy" onerror="this.remove()">
+        </a>
+        <p class="brand">BotFlow</p>
+        <h3>Telegram-боты и сайты для бизнеса — за 20 минут</h3>
+        <p class="note">Лендинг под запуск: оффер, тарифы, кнопка в бота.</p>
+      </article>
+
+      <article class="work">
+        <a class="shot" href="../assets/botlending.webp" target="_blank" rel="noopener" aria-label="Открыть скриншот сайта Ботлендинг">
+          <span class="ph">скриншот</span>
+          <span class="idx">02</span>
+          <img src="../assets/botlending.webp" alt="Ботлендинг — лендинг, который приводит клиентов, и бот, который их встречает" loading="lazy" onerror="this.remove()">
+        </a>
+        <p class="brand">Ботлендинг</p>
+        <h3>Лендинг, который приводит клиентов, и бот, который их встречает</h3>
+        <p class="note">Связка «страница + Telegram-бот» в одном стиле.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div>
+      <p class="kicker">контакт</p>
+      <h2 id="contact-title">Расскажи про проект.</h2>
+      <p class="lead">Отвечаю в Telegram. Напиши пару слов о задаче и сроке — скажу, реально ли это и сколько будет стоить.</p>
+      <!-- Если нужна почта — раскомментируй и вставь свою:
+      <a class="contact-mail" href="mailto:твоя@почта.ru">твоя@почта.ru</a>
+      -->
+    </div>
+    <a class="btn btn-primary" href="https://t.me/" target="_blank" rel="noopener">Написать в Telegram →</a>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <span>© <span id="year">2026</span> Семён · Studio</span>
+  <a href="../index.html">← На главную</a>
+</footer>
+
+<script>
+  // Мелочь, но полезная: год в подвале всегда текущий.
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
