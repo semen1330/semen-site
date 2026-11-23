@@ -1,14 +1,17 @@
 # Секреты и ключи
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 *.p12
 *.pfx
 *.ppk
-id_rsa*
-id_ed25519*
-id_ecdsa*
+*.jks
+*.keystore
+*.secret
+*.token
+id_*
 .ssh/
 secrets/
 
