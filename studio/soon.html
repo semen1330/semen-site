@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d12">
+<meta name="robots" content="noindex">
+<meta name="description" content="Семён Studio — страница в разработке.">
+<title>Скоро — страница в разработке · Семён Studio</title>
+<!--
+  Страница-заглушка в стиле студии (ветка B: тёмный фон, жёлтый акцент).
+  Один файл, стили внутри, без библиотек и внешних шрифтов.
+  Что поменять под себя:
+  1) <h1> — главная фраза заглушки.
+  2) .lead — одно-два предложения, что здесь скоро появится.
+  3) .actions — кнопки и ссылки (сейчас ведут в студию и на главную).
+  Файл лежит в studio/, поэтому index.html — это витрина студии,
+  а ../index.html — главная сайта. При переносе в корень поправь ссылки.
+-->
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #141821;
+    --line: #252c3b;
+    --fg: #f2f4f9;
+    --muted: #9aa3b5;
+    --accent: #ffd166;
+    --on-accent: #1c1607;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    background-image: radial-gradient(900px 520px at 70% 0%, rgba(255, 209, 102, .10), transparent 62%);
+    color: var(--fg);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: clamp(32px, 7vw, 88px) clamp(16px, 4vw, 32px) clamp(24px, 5vw, 48px);
+  }
+
+  /* Метка студии: маленькая, моноширинная, жёлтая */
+  .mark {
+    margin: 0 0 clamp(32px, 6vw, 56px);
+    color: var(--accent);
+    font: 600 13px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .kicker {
+    margin: 0;
+    font-size: 13px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h1 {
+    margin: 8px 0 0;
+    font-size: clamp(42px, 9vw, 88px);
+    line-height: .95;
+    letter-spacing: -.035em;
+    font-weight: 800;
+  }
+  h1 span { color: var(--accent); }
+  .lead {
+    margin: 24px 0 0;
+    max-width: 52ch;
+    font-size: clamp(17px, 2.2vw, 20px);
+    color: var(--muted);
+  }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 22px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-weight: 600;
+    font-size: 16px;
+    text-decoration: none;
+    transition: transform .25s ease, background .25s ease, border-color .25s ease, color .25s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--accent); color: var(--on-accent); }
+  .btn-ghost { border-color: var(--line); color: var(--fg); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Строка состояния: тонкая линия и моноширинный текст */
+  .status {
+    margin: clamp(32px, 6vw, 56px) 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font: 600 13px/1.55 ui-monospace, Consolas, monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .status b { color: var(--accent); font-weight: 600; }
+
+  footer {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 clamp(16px, 4vw, 32px) 28px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  @media (max-width: 560px) {
+    .actions .btn { flex: 1 1 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .btn:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <p class="mark">Семён · Studio</p>
+  <p class="kicker">страница в разработке</p>
+  <h1>Скоро здесь<br><span>будет сайт.</span></h1>
+  <p class="lead">Пока собираю страницу: структуру, тексты и вёрстку. Заглядывай позже — или посмотри, что уже сделано.</p>
+
+  <div class="actions">
+    <a class="btn btn-primary" href="index.html">Смотреть студию</a>
+    <a class="btn btn-ghost" href="../index.html">На главную</a>
+  </div>
+
+  <p class="status">статус · <b>в работе</b></p>
+</main>
+
+<footer>
+  <span>© <span id="year">2026</span> Семён · Studio</span>
+</footer>
+
+<script>
+  // Год в подвале всегда текущий.
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>

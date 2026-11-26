@@ -1,0 +1,2081 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d12">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="АвтоСервис: диагностика, ТО и ремонт автомобилей. Согласуем стоимость и сроки до начала работ — вам не нужно разбираться в устройстве машины.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="АвтоСервис — ремонт и обслуживание автомобилей">
+<meta property="og:description" content="Диагностика, ТО и ремонт для водителей. Смета и сроки — до начала работ.">
+<link rel="icon" href="assets/avto-favicon.svg" type="image/svg+xml">
+<title>АвтоСервис — ремонт и обслуживание автомобилей</title>
+
+<!--
+  Лендинг автосервиса. Один файл, без библиотек. Это главная страница сайта;
+  рабочая копия лежит в avtoservice.html.
+  Что где менять:
+  1) Название сервиса — header .brand, footer, <title>.
+  2) Текст первого экрана — блок .hero.
+  3) Услуги — .services-grid, сроки — .work-list.
+  4) Форма заявки — #cost-form. Сейчас она демонстрационная: данные никуда не уходят.
+     Когда появится обработчик заявок, уберите пометку .form-note и слово «демо» из #form-status.
+  5) Контакты (телефон, адрес, график) намеренно не выдуманы — добавьте свои, когда будут.
+  6) Тема: тёмная по умолчанию, светлая включается кнопкой .theme-switch и запоминается.
+-->
+
+<script>
+  // Тема до первой отрисовки: без вспышки светлого фона при загрузке.
+  (function () {
+    document.documentElement.classList.add('js');
+    var theme = 'dark';
+    try {
+      if (localStorage.getItem('avto-theme') === 'light') theme = 'light';
+    } catch (e) {}
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f5f7' : '#0b0d12');
+  })();
+</script>
+
+<style>
+  /* ---------- Переменные темы ---------- */
+  /* Акцент — красный из логотипа «АвтоСервис»: цвет задаёт бренд, поэтому
+     это осознанное отличие от жёлтого акцента ветки B. Светлая тема —
+     отдельная просьба; её цвета — производные от тёмной. */
+  :root {
+    --bg: #0b0d12;
+    --bg-soft: #0e1118;
+    --panel: #141821;
+    --panel-hi: #1a2030;
+    --line: #252c3b;
+    --line-strong: #3a4459;
+    --fg: #f2f4f9;
+    --muted: #9aa3b5;
+    --accent: #ff3b47;
+    --accent-strong: #e11d2e;
+    --accent-hover: #c9162a;
+    --accent-soft: rgba(255, 59, 71, .12);
+    --accent-border: rgba(255, 59, 71, .34);
+    --glow: rgba(255, 59, 71, .16);
+    --ease: cubic-bezier(.22, .61, .36, 1);
+    --mono: ui-monospace, Consolas, monospace;
+    --shadow: 0 18px 40px rgba(0, 0, 0, .24);
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    --bg: #f4f5f7;
+    --bg-soft: #eceef2;
+    --panel: #ffffff;
+    --panel-hi: #f6f7f9;
+    --line: #dde1e8;
+    --line-strong: #c4cbd8;
+    --fg: #12151c;
+    --muted: #5a6474;
+    --accent: #c8102e;
+    --accent-strong: #c8102e;
+    --accent-hover: #a90d26;
+    --accent-soft: rgba(200, 16, 46, .08);
+    --accent-border: rgba(200, 16, 46, .26);
+    --glow: rgba(200, 16, 46, .07);
+    --shadow: 0 18px 40px rgba(16, 20, 32, .10);
+    color-scheme: light;
+  }
+
+  /* ---------- База ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .25s var(--ease), color .25s var(--ease);
+  }
+  h1, h2, h3, p, ul, ol, figure { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  ::selection { background: var(--accent); color: #fff; }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .container {
+    width: 100%;
+    max-width: 1160px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 4vw, 40px);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .icon {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .skip {
+    position: fixed;
+    top: -80px;
+    left: 16px;
+    z-index: 200;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--accent-strong);
+    color: #fff;
+    font-size: 14px;
+    text-decoration: none;
+    transition: top .2s var(--ease);
+  }
+  .skip:focus { top: 12px; }
+  .skip:focus-visible { outline-color: var(--fg); }
+
+  /* Полоса прогресса чтения */
+  .scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    width: 0;
+    height: 2px;
+    background: var(--accent);
+    pointer-events: none;
+  }
+
+  /* ---------- Кнопки ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--fg);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color .25s var(--ease), border-color .25s var(--ease), color .25s var(--ease), transform .25s var(--ease);
+  }
+  .btn .icon { width: 17px; height: 17px; transition: transform .25s var(--ease); }
+  .btn-primary {
+    background: var(--accent-strong);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+  .btn-primary:hover .icon { transform: translateX(3px); }
+  .btn-ghost {
+    border-color: var(--line-strong);
+    color: var(--fg);
+  }
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn-primary:focus-visible { outline-color: var(--fg); }
+  .btn:disabled { opacity: .6; cursor: wait; transform: none; }
+  .btn-sm { min-height: 42px; padding-inline: 18px; font-size: 14px; }
+
+  /* ---------- Шапка ---------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg);
+    border-bottom: 1px solid transparent;
+    transition: background-color .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease);
+  }
+  .site-header.is-scrolled {
+    border-bottom-color: var(--line);
+    box-shadow: 0 14px 36px rgba(4, 7, 12, .18);
+  }
+  html[data-theme="light"] .site-header.is-scrolled {
+    box-shadow: 0 14px 30px rgba(16, 20, 32, .06);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-height: 72px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    text-decoration: none;
+  }
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--accent-border);
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .brand-mark .icon { width: 24px; height: 24px; }
+  .brand-name {
+    display: block;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+  }
+  .brand-sub {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .14em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-left: auto;
+  }
+  .nav a {
+    position: relative;
+    padding: 6px 0;
+    color: var(--muted);
+    font-size: 14px;
+    text-decoration: none;
+    transition: color .25s var(--ease);
+  }
+  .nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .25s var(--ease);
+  }
+  .nav a:hover,
+  .nav a.is-active { color: var(--fg); }
+  .nav a:hover::after,
+  .nav a.is-active::after { transform: scaleX(1); }
+  .nav-cta { display: none; }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  /* Переключатель темы */
+  .theme-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 62px;
+    height: 32px;
+    padding: 0 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel-hi);
+    transition: border-color .25s var(--ease), background-color .25s var(--ease);
+  }
+  .theme-switch:hover { border-color: var(--line-strong); }
+  .theme-switch .icon {
+    position: relative;
+    z-index: 1;
+    width: 14px;
+    height: 14px;
+    color: var(--muted);
+    transition: color .25s var(--ease);
+  }
+  .theme-thumb {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent-strong);
+    transform: translateX(30px);
+    transition: transform .25s var(--ease), background-color .25s var(--ease);
+  }
+  html[data-theme="light"] .theme-thumb { transform: translateX(0); background: var(--accent-strong); }
+  html[data-theme="dark"] .theme-switch .icon-moon { color: #fff; }
+  html[data-theme="light"] .theme-switch .icon-sun { color: #fff; }
+  .theme-switch:focus-visible { outline-color: var(--fg); }
+
+  /* Бургер */
+  .nav-toggle {
+    display: none;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--fg);
+  }
+  .nav-toggle .icon { width: 20px; height: 20px; }
+  .nav-toggle .icon-close { display: none; }
+  .nav-toggle[aria-expanded="true"] .icon-menu { display: none; }
+  .nav-toggle[aria-expanded="true"] .icon-close { display: block; }
+
+  /* ---------- Первый экран ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(28px, 4vw, 56px) clamp(20px, 2vw, 28px);
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(58% 62% at 82% 24%, var(--glow) 0%, transparent 72%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: clamp(32px, 5vw, 64px);
+    align-items: center;
+    min-height: clamp(520px, calc(100svh - 200px), 680px);
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: .16em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 26px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .hero h1 {
+    margin-top: 20px;
+    font-size: clamp(38px, 4.4vw, 54px);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .hero h1 .accent {
+    display: block;
+    color: var(--accent);
+  }
+  .hero-lead {
+    max-width: 46ch;
+    margin-top: 22px;
+    color: var(--muted);
+    font-size: clamp(16px, 1.5vw, 18px);
+    line-height: 1.6;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin-top: 26px;
+  }
+  .hero-meta li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .hero-meta .icon { width: 16px; height: 16px; color: var(--accent); }
+
+  .hero-media {
+    position: relative;
+    overflow: hidden;
+    height: clamp(400px, 56vh, 560px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+  }
+  .hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 55% 42%;
+  }
+  .js .hero-media img {
+    transform: scale(1.06);
+    transition: transform 1.4s var(--ease);
+  }
+  .js .hero.is-ready .hero-media img { transform: scale(1); }
+  .hero-badge {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+  }
+  .badge-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border: 1px solid var(--accent-border);
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .badge-icon .icon { width: 20px; height: 20px; }
+  .hero-badge strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .hero-badge span span {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  /* ---------- Бегущая строка ---------- */
+  .marquee {
+    overflow: hidden;
+    border-block: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .marquee-inner {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 38s linear infinite;
+  }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  .marquee-group { display: flex; flex-shrink: 0; }
+  .marquee-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 32px;
+    padding-right: 32px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .marquee-item::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .marquee-group { padding-block: 14px; }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+
+  /* ---------- Секции ---------- */
+  .section {
+    padding-block: clamp(64px, 8vw, 104px);
+    border-top: 1px solid var(--line);
+  }
+  .marquee + .section { border-top: 0; }
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    gap: 32px;
+  }
+  .section-head-copy { flex: 1; }
+  .section h2 {
+    margin-top: 16px;
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .section-lead {
+    max-width: 56ch;
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: clamp(15.5px, 1.4vw, 17.5px);
+    line-height: 1.6;
+  }
+  .section-cta { margin-bottom: 4px; flex-shrink: 0; }
+
+  /* ---------- Услуги ---------- */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 40px;
+  }
+  .service-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px 22px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+    transition: border-color .25s var(--ease), transform .25s var(--ease), background-color .25s var(--ease);
+  }
+  .service-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-border);
+  }
+  .service-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .icon-tile {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--accent-border);
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .icon-tile .icon { width: 26px; height: 26px; }
+  .card-num {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    line-height: 1;
+    padding-top: 4px;
+  }
+  .service-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.25;
+  }
+  .service-card p {
+    flex: 1;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .card-link .icon { width: 15px; height: 15px; transition: transform .25s var(--ease); }
+  .card-link:hover .icon { transform: translateX(3px); }
+
+  /* ---------- Работы и сроки ---------- */
+  .terms-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    transition: color .25s var(--ease), border-color .25s var(--ease), background-color .25s var(--ease);
+  }
+  .filter:hover { border-color: var(--line-strong); color: var(--fg); }
+  .filter[aria-pressed="true"] {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--fg);
+  }
+  .terms-note {
+    max-width: 44ch;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .work-head,
+  .work-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 108px 140px 158px;
+    gap: 12px;
+    align-items: center;
+  }
+  .work-head {
+    padding: 18px 8px 10px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .work-list { border-bottom: 1px solid var(--line); }
+  .work-row {
+    position: relative;
+    padding: 15px 8px;
+    border-top: 1px solid var(--line);
+    transition: background-color .25s var(--ease), border-color .25s var(--ease);
+  }
+  .work-row:first-child { border-top: 0; }
+  .work-row::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    left: 0;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity .25s var(--ease);
+  }
+  .work-row:hover { background: var(--panel); }
+  .work-row:hover::before { opacity: 1; }
+  .work-row[hidden] { display: none; }
+  .work-num {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .1em;
+  }
+  .work-name { font-size: 15.5px; font-weight: 600; line-height: 1.4; }
+  .work-cat { color: var(--muted); font-size: 12.5px; }
+  .work-time {
+    justify-self: start;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel-hi);
+    color: var(--fg);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .work-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    justify-self: end;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: right;
+  }
+  .work-cta .icon { width: 15px; height: 15px; transition: transform .25s var(--ease); }
+  .work-cta:hover .icon { transform: translateX(3px); }
+  .terms-footnote {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .terms-footnote a {
+    color: var(--fg);
+    text-decoration-color: var(--accent);
+    text-underline-offset: 3px;
+  }
+  .terms-footnote a:hover { color: var(--accent); }
+
+  /* ---------- Как работаем ---------- */
+  .process-grid {
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    gap: clamp(32px, 5vw, 64px);
+    align-items: start;
+    margin-top: 40px;
+  }
+  .process-media {
+    position: sticky;
+    top: 96px;
+    overflow: hidden;
+    height: clamp(400px, 54vh, 540px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+  }
+  .process-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 52% 55%;
+  }
+  .process-caption {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+  }
+  .process-caption .icon { width: 20px; height: 20px; color: var(--accent); margin-top: 1px; }
+  .process-caption strong { display: block; font-size: 13.5px; line-height: 1.35; }
+  .process-caption span { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+  .steps { display: grid; }
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 18px;
+    padding-bottom: 30px;
+  }
+  .step:last-child { padding-bottom: 0; }
+  .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 52px;
+    bottom: 0;
+    left: 25px;
+    width: 1px;
+    background: var(--line);
+  }
+  .step-num {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .06em;
+  }
+  .step h3 {
+    margin-top: 14px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.3;
+  }
+  .step p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ---------- Полоса «наш подход» ---------- */
+  .statement {
+    --accent: #ff4b56;
+    --accent-soft: rgba(255, 75, 86, .14);
+    position: relative;
+    overflow: hidden;
+    background: #07090e;
+    color: #f2f4f9;
+    isolation: isolate;
+  }
+  .statement-bg {
+    position: absolute;
+    inset: -10% 0;
+    z-index: -2;
+    width: 100%;
+    height: 120%;
+    object-fit: cover;
+    object-position: center;
+    opacity: .5;
+    will-change: transform;
+  }
+  .statement::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgba(6, 8, 13, .95) 0%, rgba(6, 8, 13, .82) 44%, rgba(6, 8, 13, .38) 100%);
+  }
+  .statement-inner {
+    max-width: 760px;
+    padding-block: clamp(72px, 9vw, 120px);
+  }
+  .statement .eyebrow { color: #b8c0cf; }
+  .statement h2 {
+    margin-top: 18px;
+    font-size: clamp(30px, 4.4vw, 50px);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.03;
+    text-wrap: balance;
+  }
+  .statement-lead {
+    max-width: 54ch;
+    margin-top: 20px;
+    color: #c3cad7;
+    font-size: clamp(15.5px, 1.4vw, 17.5px);
+    line-height: 1.65;
+  }
+  .statement-points {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 24px;
+    margin-top: 32px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(255, 255, 255, .14);
+  }
+  .statement-points li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    color: #e6e9ef;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .statement-points .icon { width: 18px; height: 18px; margin-top: 2px; color: var(--accent); }
+
+  /* ---------- Вопросы ---------- */
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    gap: clamp(32px, 5vw, 64px);
+    align-items: start;
+  }
+  .faq-aside { position: sticky; top: 104px; }
+  .faq-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    color: var(--fg);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent-border);
+    padding-bottom: 4px;
+    transition: color .25s var(--ease), border-color .25s var(--ease);
+  }
+  .faq-link .icon { width: 15px; height: 15px; color: var(--accent); transition: transform .25s var(--ease); }
+  .faq-link:hover { color: var(--accent); border-color: var(--accent); }
+  .faq-link:hover .icon { transform: translateX(3px); }
+  .faq-list { border-top: 1px solid var(--line); }
+  .faq-item { border-bottom: 1px solid var(--line); }
+  .faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 4px;
+    list-style: none;
+    font-size: 16.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: color .25s var(--ease);
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary:hover { color: var(--accent); }
+  .faq-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--muted);
+    transition: color .25s var(--ease), border-color .25s var(--ease), background-color .25s var(--ease);
+  }
+  .faq-icon .icon { width: 15px; height: 15px; transition: transform .25s var(--ease); }
+  .faq-item[open] .faq-icon {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .faq-item[open] .faq-icon .icon { transform: rotate(180deg); }
+  .faq-answer {
+    padding: 0 48px 22px 4px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .faq-item[open] .faq-answer { animation: fade-up .25s var(--ease); }
+
+  /* ---------- Заявка ---------- */
+  .cost-section { padding-block: clamp(56px, 7vw, 88px); }
+  .cost-card {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: clamp(28px, 4vw, 56px);
+    padding: clamp(24px, 4vw, 48px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+  }
+  .cost-copy h2 { margin-top: 16px; }
+  .cost-points {
+    display: grid;
+    gap: 12px;
+    margin-top: 26px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .cost-points li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .cost-points .icon { width: 18px; height: 18px; margin-top: 2px; color: var(--accent); }
+  .form { display: grid; gap: 14px; }
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .field { display: grid; gap: 6px; }
+  .field label { color: var(--muted); font-size: 12px; letter-spacing: .03em; }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 15px;
+    line-height: 1.4;
+    transition: border-color .25s var(--ease), background-color .25s var(--ease);
+  }
+  .field textarea { min-height: 112px; resize: vertical; }
+  .field input::placeholder,
+  .field textarea::placeholder { color: var(--muted); }
+  .field input:focus,
+  .field textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-color: var(--accent);
+  }
+  .form-submit { justify-self: start; margin-top: 4px; }
+  .form-note { color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .form-status {
+    display: none;
+    padding: 12px 14px;
+    border: 1px solid var(--accent-border);
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--fg);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .form-status.is-visible { display: block; animation: fade-up .25s var(--ease); }
+
+  /* ---------- Подвал ---------- */
+  .footer {
+    --accent: #ff4b56;
+    --accent-soft: rgba(255, 75, 86, .14);
+    border-top: 1px solid #1a2030;
+    background: #080a0f;
+    color: #f2f4f9;
+    padding-block: 56px 24px;
+  }
+  .footer-top {
+    display: grid;
+    grid-template-columns: 1.15fr .7fr auto;
+    gap: 40px;
+    align-items: start;
+  }
+  .footer-logo {
+    width: min(100%, 360px);
+    height: auto;
+  }
+  .footer-brand p {
+    max-width: 38ch;
+    margin-top: 16px;
+    color: #9aa3b5;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .footer-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 24px;
+  }
+  .footer-nav a {
+    color: #c6ccd8;
+    font-size: 14px;
+    text-decoration: none;
+    transition: color .25s var(--ease);
+  }
+  .footer-nav a:hover { color: #fff; }
+  .footer-cta { align-self: start; }
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-top: 44px;
+    padding-top: 20px;
+    border-top: 1px solid #1a2030;
+    color: #8b94a5;
+    font-size: 12px;
+  }
+  .footer-bottom a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #c6ccd8;
+    text-decoration: none;
+  }
+  .footer-bottom a .icon { width: 14px; height: 14px; }
+  .footer-bottom a:hover { color: #fff; }
+
+  /* ---------- Появление при скролле ---------- */
+  .js .reveal { opacity: 0; }
+  .js .reveal.is-visible {
+    animation: reveal-up .55s var(--ease) var(--delay, 0ms) forwards;
+  }
+  @keyframes reveal-up {
+    from { opacity: 0; translate: 0 24px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; translate: 0 6px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  /* ---------- Адаптив ---------- */
+  @media (max-width: 980px) {
+    .nav {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2px;
+      margin: 0;
+      padding: 14px 20px 22px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: opacity .25s var(--ease), transform .25s var(--ease), visibility .25s;
+      min-height: calc(100vh - 72px);
+      min-height: calc(100svh - 72px);
+      overflow-y: auto;
+    }
+    .nav.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+    .nav a {
+      padding: 12px 2px;
+      font-size: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav a::after { display: none; }
+    .nav a:last-of-type { border-bottom: 0; }
+    .nav .nav-cta {
+      display: inline-flex;
+      margin-top: 10px;
+      border-bottom: 0;
+      color: #fff;
+    }
+    .nav .nav-cta::after { display: none; }
+    .nav-toggle { display: grid; }
+    .header-cta { display: none; }
+    .header-actions { margin-left: auto; }
+    .hero-inner { grid-template-columns: 1fr; min-height: 0; }
+    .hero-media { height: clamp(320px, 52vw, 460px); }
+    .hero-badge { max-width: 360px; }
+    .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .process-grid { grid-template-columns: 1fr; }
+    .process-media { position: static; height: clamp(320px, 52vw, 460px); }
+    .faq-grid { grid-template-columns: 1fr; }
+    .faq-aside { position: static; }
+    .cost-card { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .footer-cta { grid-column: 1 / -1; justify-self: start; }
+  }
+
+  @media (max-width: 860px) {
+    .work-head { display: none; }
+    .work-row {
+      grid-template-columns: 30px minmax(0, 1fr) auto;
+      row-gap: 8px;
+      padding: 15px 4px;
+    }
+    .work-cat { display: none; }
+    .work-time { grid-column: 2; }
+    .work-cta {
+      grid-column: 3;
+      grid-row: 1 / 3;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+    }
+    .work-cta-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .work-cta .icon { width: 17px; height: 17px; }
+    .work-row::before { display: none; }
+    .work-row:hover { background: transparent; }
+    .work-row:hover .work-cta { border-color: var(--accent-border); }
+  }
+
+  @media (max-width: 700px) {
+    .header-inner { min-height: 64px; gap: 14px; }
+    .nav {
+      min-height: calc(100vh - 64px);
+      min-height: calc(100svh - 64px);
+    }
+    .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+    .brand-name { font-size: 16px; }
+    .brand-sub { display: none; }
+    .hero { padding-top: 20px; }
+    .hero-actions .btn { width: 100%; }
+    .hero-meta { gap: 8px 18px; }
+    .hero-meta li { font-size: 12.5px; }
+    .hero-badge { right: 12px; bottom: 12px; left: 12px; padding: 12px 14px; }
+    .section-head { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .section-cta { align-self: stretch; }
+    .services-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 28px; }
+    .service-card { padding: 20px; }
+    .terms-toolbar { margin-top: 24px; }
+    .terms-note { max-width: none; }
+    .work-name { font-size: 15px; }
+    .faq-aside { position: static; }
+    .faq-item summary { font-size: 15.5px; padding: 17px 2px; }
+    .faq-answer { padding-right: 12px; }
+    .field-row { grid-template-columns: 1fr; }
+    .form-submit { width: 100%; }
+    .statement-points { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr; gap: 28px; }
+    .footer-cta { grid-column: auto; width: 100%; }
+    .footer-bottom { margin-top: 32px; }
+  }
+
+  @media (max-width: 420px) {
+    .hero h1 { font-size: clamp(34px, 9.6vw, 42px); }
+    .hero-media { height: 300px; }
+    .theme-switch { width: 56px; }
+    .theme-thumb { transform: translateX(24px); }
+    html[data-theme="light"] .theme-thumb { transform: translateX(0); }
+    .section h2 { font-size: clamp(27px, 8vw, 34px); }
+  }
+
+  /* ---------- Уменьшение движения ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .js .reveal { opacity: 1; animation: none !important; }
+    .js .hero-media img { transform: none; transition: none; }
+    .marquee-track { animation: none; }
+    .faq-item[open] .faq-answer { animation: none; }
+    .form-status.is-visible { animation: none; }
+    .statement-bg { transform: none !important; }
+    *, *::before, *::after {
+      transition-duration: .001ms !important;
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Перейти к содержанию</a>
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<!-- Иконки: инлайн-SVG, цвет наследуется через currentColor -->
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.6-1.3-.9-2.1-.9H7.6c-.8 0-1.6.4-2.1 1L3 11c-.9.2-1.5 1-1.5 1.9V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+  <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+  <symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-spring" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M12 3v2"/><path d="M8 5h8l-7 3.5h8L10 12h8l-7 3.5h8"/><path d="M12 19v2"/><path d="M9 21h6"/></symbol>
+  <symbol id="i-cog" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+
+<header class="site-header" data-header>
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="АвтоСервис — в начало страницы">
+      <span class="brand-mark" aria-hidden="true">
+        <svg class="icon" focusable="false"><use href="#i-car"/></svg>
+      </span>
+      <span>
+        <span class="brand-name">АвтоСервис</span>
+        <span class="brand-sub">ремонт и обслуживание</span>
+      </span>
+    </a>
+
+    <nav class="nav" id="site-nav" aria-label="Основное меню">
+      <a href="#services">Услуги</a>
+      <a href="#terms">Сроки</a>
+      <a href="#process">Как работаем</a>
+      <a href="#faq">Вопросы</a>
+      <a class="btn btn-primary nav-cta" href="#cost">Узнать стоимость</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="theme-switch" id="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Светлая тема" title="Переключить тему">
+        <span class="theme-thumb" aria-hidden="true"></span>
+        <svg class="icon icon-sun" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg>
+        <svg class="icon icon-moon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm header-cta" href="#cost">Узнать стоимость</a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню">
+        <svg class="icon icon-menu" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>
+        <svg class="icon icon-close" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Первый экран -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow reveal" style="--delay:40ms">Автосервис для водителей</p>
+        <h1 class="reveal" id="hero-title" style="--delay:110ms">Починим машину. Разбираться — <span class="accent">не ваша работа.</span></h1>
+        <p class="hero-lead reveal" style="--delay:190ms">Диагностика, ТО и ремонт для тех, кому нужно ездить, а не изучать устройство автомобиля. Найдём причину, согласуем стоимость и сроки — и починим.</p>
+        <div class="hero-actions reveal" style="--delay:270ms">
+          <a class="btn btn-primary" href="#cost">
+            Узнать стоимость
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#terms">Работы и сроки</a>
+        </div>
+        <ul class="hero-meta reveal" style="--delay:340ms">
+          <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Смета до начала работ</li>
+          <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Согласуем каждую работу</li>
+          <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Гарантия на работы</li>
+        </ul>
+      </div>
+
+      <div class="hero-media reveal" style="--delay:160ms">
+        <img src="assets/avto-mechanic.webp" width="1613" height="1076" alt="Механик в синей форме ремонтирует двигатель автомобиля" fetchpriority="high" decoding="async">
+        <div class="hero-badge">
+          <span class="badge-icon" aria-hidden="true">
+            <svg class="icon" focusable="false"><use href="#i-shield"/></svg>
+          </span>
+          <span>
+            <strong>Стоимость — до работ</strong>
+            <span>Согласуем смету и сроки, прежде чем начнём.</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Бегущая строка: декор, от скринридера скрыта -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-inner">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span class="marquee-item">Диагностика</span>
+          <span class="marquee-item">Плановое ТО</span>
+          <span class="marquee-item">Тормоза</span>
+          <span class="marquee-item">Подвеска</span>
+          <span class="marquee-item">Двигатель</span>
+          <span class="marquee-item">КПП</span>
+          <span class="marquee-item">Электрика</span>
+          <span class="marquee-item">Шиномонтаж</span>
+        </div>
+        <div class="marquee-group">
+          <span class="marquee-item">Диагностика</span>
+          <span class="marquee-item">Плановое ТО</span>
+          <span class="marquee-item">Тормоза</span>
+          <span class="marquee-item">Подвеска</span>
+          <span class="marquee-item">Двигатель</span>
+          <span class="marquee-item">КПП</span>
+          <span class="marquee-item">Электрика</span>
+          <span class="marquee-item">Шиномонтаж</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Услуги -->
+  <section class="section" id="services" aria-labelledby="services-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head-copy" data-stagger>
+          <p class="eyebrow">01 · Услуги</p>
+          <h2 id="services-title">Что делаем</h2>
+          <p class="section-lead">От планового ТО до ремонта двигателя. Если не уверены, что именно случилось, начнём с диагностики — и скажем, что действительно нужно делать.</p>
+        </div>
+      </div>
+
+      <div class="services-grid" data-stagger>
+        <article class="service-card">
+          <div class="service-top">
+            <span class="icon-tile" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-gauge"/></svg></span>
+            <span class="card-num">01</span>
+          </div>
+          <h3>Диагностика</h3>
+          <p>Компьютерная и визуальная проверка. Найдём причину, а не только симптом, и скажем, что можно не трогать.</p>
+          <button class="card-link" type="button" data-fill="Диагностика" aria-label="Узнать стоимость: диагностика">
+            Узнать стоимость
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </article>
+
+        <article class="service-card">
+          <div class="service-top">
+            <span class="icon-tile" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-droplet"/></svg></span>
+            <span class="card-num">02</span>
+          </div>
+          <h3>ТО и масло</h3>
+          <p>Замена масла, фильтров и расходников по регламенту. Проверим уровни и состояние узлов.</p>
+          <button class="card-link" type="button" data-fill="плановое ТО и замена масла" aria-label="Узнать стоимость: плановое ТО и замена масла">
+            Узнать стоимость
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </article>
+
+        <article class="service-card">
+          <div class="service-top">
+            <span class="icon-tile" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-disc"/></svg></span>
+            <span class="card-num">03</span>
+          </div>
+          <h3>Тормоза</h3>
+          <p>Колодки, диски, суппорты и тормозная жидкость. Покажем износ и объясним, что менять сейчас, а что подождёт.</p>
+          <button class="card-link" type="button" data-fill="тормозная система" aria-label="Узнать стоимость: тормозная система">
+            Узнать стоимость
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </article>
+
+        <article class="service-card">
+          <div class="service-top">
+            <span class="icon-tile" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-spring"/></svg></span>
+            <span class="card-num">04</span>
+          </div>
+          <h3>Подвеска и рулевое</h3>
+          <p>Стуки, люфты и управляемость. Диагностика на подъёмнике, ремонт по факту, а не «на всякий случай».</p>
+          <button class="card-link" type="button" data-fill="подвеска и рулевое" aria-label="Узнать стоимость: подвеска и рулевое">
+            Узнать стоимость
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </article>
+
+        <article class="service-card">
+          <div class="service-top">
+            <span class="icon-tile" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-cog"/></svg></span>
+            <span class="card-num">05</span>
+          </div>
+          <h3>Двигатель и КПП</h3>
+          <p>Ремонт двигателя, сцепление, обслуживание коробки. Сложные работы — с согласованием каждого этапа.</p>
+          <button class="card-link" type="button" data-fill="двигатель или коробка передач" aria-label="Узнать стоимость: двигатель или коробка передач">
+            Узнать стоимость
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </article>
+
+        <article class="service-card">
+          <div class="service-top">
+            <span class="icon-tile" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-zap"/></svg></span>
+            <span class="card-num">06</span>
+          </div>
+          <h3>Электрика и климат</h3>
+          <p>Поиск неисправностей, стартер, генератор, кондиционер. Разберёмся, почему горит ошибка и что с этим делать.</p>
+          <button class="card-link" type="button" data-fill="электрика или кондиционер" aria-label="Узнать стоимость: электрика или кондиционер">
+            Узнать стоимость
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Работы и сроки -->
+  <section class="section" id="terms" aria-labelledby="terms-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head-copy" data-stagger>
+          <p class="eyebrow">02 · Работы и сроки</p>
+          <h2 id="terms-title">Работы и примерные сроки</h2>
+          <p class="section-lead">Ориентиры, чтобы можно было планировать день. Точный срок назовём после диагностики — он зависит от модели, состояния и наличия запчастей.</p>
+        </div>
+        <a class="btn btn-ghost section-cta" href="#cost">Узнать стоимость</a>
+      </div>
+
+      <div class="terms-toolbar">
+        <div class="filters" role="group" aria-label="Фильтр по типу работ">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">Все работы</button>
+          <button class="filter" type="button" data-filter="diag" aria-pressed="false">Диагностика</button>
+          <button class="filter" type="button" data-filter="to" aria-pressed="false">ТО</button>
+          <button class="filter" type="button" data-filter="repair" aria-pressed="false">Ремонт</button>
+        </div>
+        <p class="terms-note">Срок указан для одной работы, без ожидания запчастей.</p>
+      </div>
+
+      <p class="sr-only" id="filter-status" role="status" aria-live="polite">Показаны все работы</p>
+
+      <div class="work-head" aria-hidden="true">
+        <span>№</span><span>Работа</span><span>Раздел</span><span>Срок</span><span></span>
+      </div>
+
+      <ul class="work-list" id="work-list" data-stagger>
+        <li class="work-row" data-cat="diag">
+          <span class="work-num">01</span>
+          <span class="work-name">Компьютерная диагностика</span>
+          <span class="work-cat">Диагностика</span>
+          <span class="work-time">30–60 минут</span>
+          <button class="work-cta" type="button" data-fill="компьютерная диагностика" aria-label="Узнать стоимость: компьютерная диагностика">
+            <span class="work-cta-text">Узнать стоимость</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </li>
+        <li class="work-row" data-cat="to">
+          <span class="work-num">02</span>
+          <span class="work-name">Плановое ТО</span>
+          <span class="work-cat">ТО</span>
+          <span class="work-time">1–2 часа</span>
+          <button class="work-cta" type="button" data-fill="плановое ТО" aria-label="Узнать стоимость: плановое ТО">
+            <span class="work-cta-text">Узнать стоимость</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </li>
+        <li class="work-row" data-cat="to">
+          <span class="work-num">03</span>
+          <span class="work-name">Замена масла и фильтров</span>
+          <span class="work-cat">ТО</span>
+          <span class="work-time">40–60 минут</span>
+          <button class="work-cta" type="button" data-fill="замена масла и фильтров" aria-label="Узнать стоимость: замена масла и фильтров">
+            <span class="work-cta-text">Узнать стоимость</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </li>
+        <li class="work-row" data-cat="repair">
+          <span class="work-num">04</span>
+          <span class="work-name">Тормозные колодки и диски</span>
+          <span class="work-cat">Ремонт</span>
+          <span class="work-time">1–3 часа</span>
+          <button class="work-cta" type="button" data-fill="тормозные колодки и диски" aria-label="Узнать стоимость: тормозные колодки и диски">
+            <span class="work-cta-text">Узнать стоимость</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </li>
+        <li class="work-row" data-cat="repair">
+          <span class="work-num">05</span>
+          <span class="work-name">Подвеска и рулевое</span>
+          <span class="work-cat">Ремонт</span>
+          <span class="work-time">2–4 часа</span>
+          <button class="work-cta" type="button" data-fill="подвеска и рулевое" aria-label="Узнать стоимость: подвеска и рулевое">
+            <span class="work-cta-text">Узнать стоимость</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </li>
+        <li class="work-row" data-cat="repair">
+          <span class="work-num">06</span>
+          <span class="work-name">Сцепление</span>
+          <span class="work-cat">Ремонт</span>
+          <span class="work-time">4–8 часов</span>
+          <button class="work-cta" type="button" data-fill="сцепление" aria-label="Узнать стоимость: сцепление">
+            <span class="work-cta-text">Узнать стоимость</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </li>
+        <li class="work-row" data-cat="repair">
+          <span class="work-num">07</span>
+          <span class="work-name">Ремонт двигателя</span>
+          <span class="work-cat">Ремонт</span>
+          <span class="work-time">от 1 дня</span>
+          <button class="work-cta" type="button" data-fill="ремонт двигателя" aria-label="Узнать стоимость: ремонт двигателя">
+            <span class="work-cta-text">Узнать стоимость</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </li>
+        <li class="work-row" data-cat="repair">
+          <span class="work-num">08</span>
+          <span class="work-name">Ремонт КПП</span>
+          <span class="work-cat">Ремонт</span>
+          <span class="work-time">от 1 дня</span>
+          <button class="work-cta" type="button" data-fill="ремонт коробки передач" aria-label="Узнать стоимость: ремонт коробки передач">
+            <span class="work-cta-text">Узнать стоимость</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </li>
+        <li class="work-row" data-cat="diag">
+          <span class="work-num">09</span>
+          <span class="work-name">Электрика</span>
+          <span class="work-cat">Диагностика</span>
+          <span class="work-time">1–3 часа</span>
+          <button class="work-cta" type="button" data-fill="электрика" aria-label="Узнать стоимость: электрика">
+            <span class="work-cta-text">Узнать стоимость</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </li>
+        <li class="work-row" data-cat="to">
+          <span class="work-num">10</span>
+          <span class="work-name">Шиномонтаж и развал</span>
+          <span class="work-cat">ТО</span>
+          <span class="work-time">30–90 минут</span>
+          <button class="work-cta" type="button" data-fill="шиномонтаж и развал-схождение" aria-label="Узнать стоимость: шиномонтаж и развал-схождение">
+            <span class="work-cta-text">Узнать стоимость</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+        </li>
+      </ul>
+
+      <p class="terms-footnote">Не нашли работу? <a href="#cost">Спросите в заявке</a> — скажем срок и стоимость.</p>
+    </div>
+  </section>
+
+  <!-- Как работаем -->
+  <section class="section" id="process" aria-labelledby="process-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head-copy" data-stagger>
+          <p class="eyebrow">03 · Как работаем</p>
+          <h2 id="process-title">От заявки до готовой машины</h2>
+          <p class="section-lead">Четыре шага, на каждом из которых вы понимаете, что происходит и сколько это стоит.</p>
+        </div>
+      </div>
+
+      <div class="process-grid">
+        <div class="process-media reveal">
+          <img src="assets/avto-car.webp" width="1920" height="768" alt="Жёлтый автомобиль с открытым капотом в ремонтной мастерской" loading="lazy" decoding="async">
+          <div class="process-caption">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>
+            <span>
+              <strong>Каждый этап — с вашего согласия</strong>
+              <span>Ничего не делаем без согласованной сметы.</span>
+            </span>
+          </div>
+        </div>
+
+        <ol class="steps" data-stagger>
+          <li class="step">
+            <span class="step-num">01</span>
+            <div>
+              <h3>Заявка и запись</h3>
+              <p>Расскажете, что происходит и когда удобно приехать. Подскажем, можно ли доехать своим ходом.</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num">02</span>
+            <div>
+              <h3>Диагностика</h3>
+              <p>Проверим машину и найдём причину. Покажем изношенные детали, если это возможно.</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num">03</span>
+            <div>
+              <h3>Смета и сроки</h3>
+              <p>Согласуем список работ, стоимость и время. Ничего не делаем «заодно» без вашего согласия.</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num">04</span>
+            <div>
+              <h3>Ремонт и выдача</h3>
+              <p>Выполним работы, проверим результат и объясним, что было и как с этим ездить дальше.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Полоса с фото мастерской -->
+  <section class="statement" aria-labelledby="statement-title">
+    <img class="statement-bg" src="assets/avto-workshop.webp" width="1456" height="816" alt="" loading="lazy" decoding="async" data-parallax>
+    <div class="container">
+      <div class="statement-inner">
+        <p class="eyebrow reveal">Наш подход</p>
+        <h2 class="reveal" id="statement-title" style="--delay:60ms">Вы не обязаны знать, что у машины внутри.</h2>
+        <p class="statement-lead reveal" style="--delay:120ms">Наша работа — найти причину, объяснить её по-человечески и починить. Без лекций по устройству автомобиля и без работ, о которых вы не просили.</p>
+        <ul class="statement-points" data-stagger>
+          <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Объясняем простыми словами</li>
+          <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Согласуем каждую работу</li>
+          <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Показываем, что меняем</li>
+          <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Держим в курсе по срокам</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Вопросы -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="faq-grid">
+        <div class="faq-aside" data-stagger>
+          <p class="eyebrow">04 · Вопросы</p>
+          <h2 id="faq-title">Коротко о важном</h2>
+          <p class="section-lead">Собрали то, о чём спрашивают чаще всего. Если своего вопроса не нашли — напишите в заявке.</p>
+          <a class="faq-link" href="#cost">
+            Остались вопросы? Спросите в форме
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </a>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>
+              <span>Сколько будет стоить ремонт?</span>
+              <span class="faq-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-chevron-down"/></svg></span>
+            </summary>
+            <div class="faq-answer"><p>Точную сумму назовём после диагностики: она зависит от модели, состояния машины и запчастей. До начала работ согласуем смету — без доплат «по ходу».</p></div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Я не разбираюсь в машинах. Это проблема?</span>
+              <span class="faq-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-chevron-down"/></svg></span>
+            </summary>
+            <div class="faq-answer"><p>Нет. Это нормально. Наша задача — разобраться за вас и объяснить простыми словами: что случилось, что обязательно менять, а что может подождать.</p></div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Можно приехать со своими запчастями?</span>
+              <span class="faq-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-chevron-down"/></svg></span>
+            </summary>
+            <div class="faq-answer"><p>Да, обсудим заранее. Подскажем, какие детали подойдут, и скажем, как это повлияет на гарантию.</p></div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Даёте гарантию?</span>
+              <span class="faq-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-chevron-down"/></svg></span>
+            </summary>
+            <div class="faq-answer"><p>На выполненные работы — да. Условия зависят от вида работ, проговорим их до начала ремонта.</p></div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Нужно ли оставлять машину?</span>
+              <span class="faq-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#i-chevron-down"/></svg></span>
+            </summary>
+            <div class="faq-answer"><p>Не всегда: часть работ делаем за день. Если машина нужна срочно, скажите при записи — подберём вариант.</p></div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Заявка -->
+  <section class="section cost-section" id="cost" aria-labelledby="cost-title">
+    <div class="container">
+      <div class="cost-card reveal">
+        <div class="cost-copy" data-stagger>
+          <p class="eyebrow">05 · Заявка</p>
+          <h2 id="cost-title">Узнать стоимость</h2>
+          <p class="section-lead">Опишите, что происходит с машиной. Перезвоним, зададим пару вопросов и назовём вилку по цене — до визита и без обязательств.</p>
+          <ul class="cost-points">
+            <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Перезвоним и уточним детали</li>
+            <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Назовём вилку по цене</li>
+            <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Согласуем удобное время</li>
+          </ul>
+        </div>
+
+        <form class="form" id="cost-form" action="#cost" method="get">
+          <!-- Форма демонстрационная: JS показывает сообщение, но никуда не отправляет.
+               Для рабочей версии подключите обработчик и уберите .form-note. -->
+          <div class="field-row">
+            <div class="field">
+              <label for="name">Имя</label>
+              <input id="name" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" required>
+            </div>
+            <div class="field">
+              <label for="phone">Телефон</label>
+              <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="car">Автомобиль</label>
+            <input id="car" name="car" type="text" placeholder="Марка, модель, год">
+          </div>
+          <div class="field">
+            <label for="message">Что беспокоит</label>
+            <textarea id="message" name="message" rows="4" placeholder="Например: стук в подвеске на неровностях"></textarea>
+          </div>
+          <button class="btn btn-primary form-submit" type="submit">
+            <span class="btn-label">Узнать стоимость</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          </button>
+          <p class="form-note">Демо-форма: данные никуда не отправляются.</p>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img class="footer-logo" src="assets/avto-logo.webp" width="1350" height="678" alt="АвтоСервис" loading="lazy" decoding="async">
+        <p>Диагностика, ТО и ремонт автомобилей. Без необходимости разбираться в устройстве машины.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Меню в подвале">
+        <a href="#services">Услуги</a>
+        <a href="#terms">Работы и сроки</a>
+        <a href="#process">Как работаем</a>
+        <a href="#faq">Вопросы</a>
+        <a href="#cost">Узнать стоимость</a>
+      </nav>
+      <a class="btn btn-primary footer-cta" href="#cost">Узнать стоимость</a>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 АвтоСервис</p>
+      <p>Демонстрационный лендинг</p>
+      <a href="#top">Наверх <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <style>
+    .js .reveal { opacity: 1 !important; animation: none !important; translate: none !important; }
+    .js .hero-media img { transform: none !important; }
+  </style>
+</noscript>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var header = document.querySelector('[data-header]');
+    var progress = document.querySelector('.scroll-progress');
+    var themeSwitch = document.getElementById('theme-switch');
+    var nav = document.getElementById('site-nav');
+    var navToggle = document.getElementById('nav-toggle');
+    var form = document.getElementById('cost-form');
+    var formStatus = document.getElementById('form-status');
+    var revealItems = [];
+
+    /* ---------- Тема ---------- */
+    function applyTheme(theme, persist) {
+      root.setAttribute('data-theme', theme);
+      if (themeSwitch) {
+        themeSwitch.setAttribute('aria-checked', theme === 'light' ? 'true' : 'false');
+      }
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f5f7' : '#0b0d12');
+      if (persist) {
+        try { localStorage.setItem('avto-theme', theme); } catch (e) {}
+      }
+    }
+    applyTheme(root.getAttribute('data-theme') || 'dark', false);
+    if (themeSwitch) {
+      themeSwitch.addEventListener('click', function () {
+        applyTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true);
+      });
+    }
+
+    /* ---------- Мобильное меню ---------- */
+    function closeNav(returnFocus) {
+      if (!nav || !navToggle) return;
+      nav.classList.remove('is-open');
+      navToggle.setAttribute('aria-expanded', 'false');
+      navToggle.setAttribute('aria-label', 'Открыть меню');
+      if (returnFocus) navToggle.focus();
+    }
+    if (navToggle) {
+      navToggle.addEventListener('click', function () {
+        var open = nav.classList.toggle('is-open');
+        navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        navToggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+      });
+      nav.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () { closeNav(false); });
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && nav.classList.contains('is-open')) closeNav(true);
+      });
+      document.addEventListener('click', function (event) {
+        if (!nav.classList.contains('is-open')) return;
+        if (nav.contains(event.target) || navToggle.contains(event.target)) return;
+        closeNav(false);
+      });
+      var desktop = window.matchMedia('(min-width: 981px)');
+      if (desktop.addEventListener) {
+        desktop.addEventListener('change', function (event) {
+          if (event.matches) closeNav(false);
+        });
+      }
+    }
+
+    /* ---------- Шапка, прогресс чтения и параллакс ---------- */
+    var parallaxItems = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+    var ticking = false;
+
+    function updateParallax() {
+      if (reduced.matches || window.innerWidth < 900) {
+        parallaxItems.forEach(function (img) { img.style.transform = ''; });
+        return;
+      }
+      var vh = window.innerHeight;
+      parallaxItems.forEach(function (img) {
+        var box = img.parentElement.getBoundingClientRect();
+        if (box.bottom < -80 || box.top > vh + 80) return;
+        var shift = (box.top + box.height / 2 - vh / 2) * 0.055;
+        shift = Math.max(-26, Math.min(26, shift));
+        img.style.transform = 'translate3d(0,' + shift.toFixed(1) + 'px,0) scale(1.05)';
+      });
+    }
+
+    function onScroll() {
+      var y = window.scrollY || window.pageYOffset;
+      if (header) header.classList.toggle('is-scrolled', y > 6);
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      if (progress) progress.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
+      updateParallax();
+      revealPass();
+      ticking = false;
+    }
+
+    // Страховка: если прокрутили быстро (End, якорь, колесо), блоки выше
+    // экрана всё равно должны показаться — иначе останутся с opacity: 0.
+    function revealPass() {
+      if (!revealItems.length) return;
+      var limit = window.innerHeight * 0.95;
+      revealItems.forEach(function (item) {
+        if (item.classList.contains('is-visible')) return;
+        if (item.getBoundingClientRect().top < limit) item.classList.add('is-visible');
+      });
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) {
+        window.requestAnimationFrame(onScroll);
+        ticking = true;
+      }
+    }, { passive: true });
+    window.addEventListener('resize', onScroll);
+    onScroll();
+
+    /* ---------- Появление блоков при скролле ---------- */
+    document.querySelectorAll('[data-stagger]').forEach(function (group) {
+      Array.prototype.forEach.call(group.children, function (child, index) {
+        child.classList.add('reveal');
+        if (index > 0) child.style.setProperty('--delay', Math.min(index, 8) * 55 + 'ms');
+      });
+    });
+
+    revealItems = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    if ('IntersectionObserver' in window && !reduced.matches) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+      revealItems.forEach(function (item) { observer.observe(item); });
+    } else {
+      revealItems.forEach(function (item) { item.classList.add('is-visible'); });
+    }
+    window.requestAnimationFrame(revealPass);
+
+    if (document.querySelector('.hero')) {
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          document.querySelector('.hero').classList.add('is-ready');
+        });
+      });
+    }
+
+    /* ---------- Активный пункт меню ---------- */
+    var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+    var navSections = navLinks.map(function (link) {
+      return document.querySelector(link.getAttribute('href'));
+    }).filter(Boolean);
+    if ('IntersectionObserver' in window) {
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          navLinks.forEach(function (link) {
+            link.classList.toggle('is-active', link.getAttribute('href') === '#' + entry.target.id);
+          });
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      navSections.forEach(function (section) { spy.observe(section); });
+    }
+
+    /* ---------- Фильтр работ ---------- */
+    var filterButtons = Array.prototype.slice.call(document.querySelectorAll('[data-filter]'));
+    var workRows = Array.prototype.slice.call(document.querySelectorAll('[data-cat]'));
+    var filterStatus = document.getElementById('filter-status');
+    filterButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var filter = button.getAttribute('data-filter');
+        filterButtons.forEach(function (other) {
+          other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+        });
+        var shown = 0;
+        workRows.forEach(function (row) {
+          var visible = filter === 'all' || row.getAttribute('data-cat') === filter;
+          row.hidden = !visible;
+          if (!visible) return;
+          shown += 1;
+          row.classList.add('is-visible');
+          if (!reduced.matches) {
+            row.animate(
+              [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+              { duration: 240, easing: 'ease-out' }
+            );
+          }
+        });
+        if (filterStatus) filterStatus.textContent = 'Показано работ: ' + shown;
+      });
+    });
+
+    /* ---------- Кнопки «Узнать стоимость» на карточках и строках ---------- */
+    document.querySelectorAll('[data-fill]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var field = document.getElementById('message');
+        var subject = button.getAttribute('data-fill');
+        if (field && !field.value.trim()) {
+          field.value = 'Здравствуйте! Интересует: ' + subject + '.';
+        }
+        var cost = document.getElementById('cost');
+        if (cost) cost.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+        if (field && window.innerWidth > 700) {
+          window.setTimeout(function () { field.focus({ preventScroll: true }); }, reduced.matches ? 60 : 480);
+        }
+      });
+    });
+
+    /* ---------- Форма (демо) ---------- */
+    if (form) {
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+        var submit = form.querySelector('[type="submit"]');
+        var label = submit ? submit.querySelector('.btn-label') : null;
+        if (submit) submit.disabled = true;
+        if (label) label.textContent = 'Отправляем…';
+        if (formStatus) formStatus.classList.remove('is-visible');
+        window.setTimeout(function () {
+          if (submit) submit.disabled = false;
+          if (label) label.textContent = 'Узнать стоимость';
+          if (formStatus) {
+            formStatus.textContent = 'Спасибо! Это демо: заявка не отправлена. В рабочей версии она уйдёт в сервис.';
+            formStatus.classList.add('is-visible');
+          }
+        }, 650);
+      });
+    }
+
+    /* ---------- Вопросы: открыт только один ---------- */
+    var faqItems = Array.prototype.slice.call(document.querySelectorAll('.faq-item'));
+    faqItems.forEach(function (item) {
+      item.addEventListener('toggle', function () {
+        if (!item.open) return;
+        faqItems.forEach(function (other) {
+          if (other !== item) other.open = false;
+        });
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
