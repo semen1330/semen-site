@@ -251,6 +251,45 @@
   .skill h3 { margin: 0 0 4px; font-size: 18px; letter-spacing: -.01em; }
   .skill p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
 
+  /* ---- Форма заявки ---- */
+  .request {
+    display: grid;
+    gap: 16px;
+    max-width: 760px;
+    padding: clamp(24px, 4vw, 40px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+  }
+  .form-row {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .field { display: grid; gap: 8px; }
+  .field label { color: var(--fg); font-size: 14px; font-weight: 600; }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel-hi);
+    color: var(--fg);
+    font: inherit;
+    font-size: 15px;
+  }
+  .field input::placeholder,
+  .field textarea::placeholder { color: var(--muted); }
+  .field textarea { min-height: 96px; resize: vertical; }
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+  .form-hint { margin: 0; max-width: 44ch; color: var(--muted); font-size: 13px; }
+
   /* ---- Контакт ---- */
   .contact {
     display: flex;
@@ -265,6 +304,8 @@
     background: var(--panel-hi);
   }
   .contact .lead { margin: 12px 0 0; font-size: 16px; }
+  .contact-mail { margin: 12px 0 0; color: var(--muted); font-size: 15px; }
+  .contact-mail .email { color: var(--fg); user-select: all; }
 
   /* ---- Подвал ---- */
   footer {
@@ -281,6 +322,7 @@
   @media (max-width: 700px) {
     .works, .services { grid-template-columns: 1fr; }
     .skills { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
   }
   @media (max-width: 560px) {
     .actions .btn { flex: 1 1 100%; }
@@ -451,11 +493,43 @@
     </ul>
   </section>
 
+  <section class="section" id="request" aria-labelledby="request-title">
+    <div class="section-head">
+      <h2 id="request-title">Заявка</h2>
+      <span class="count">3 поля</span>
+    </div>
+
+    <!-- Форма без сервера: собирает письмо и открывает почтовую программу. -->
+    <form class="request" id="request-form" action="mailto:pepsemen2009@gmail.com" method="post" enctype="text/plain">
+      <div class="form-row">
+        <div class="field">
+          <label for="req-name">Имя</label>
+          <input id="req-name" name="name" type="text" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="req-contact">Контакт</label>
+          <input id="req-contact" name="contact" type="text" placeholder="Telegram, телефон или почта" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="req-task">Что нужно</label>
+        <textarea id="req-task" name="task" rows="4" maxlength="1000" placeholder="Сайт, лендинг, бот — пара слов о задаче" required></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Открыть письмо</button>
+        <p class="form-hint">Откроется почтовая программа с готовым письмом — останется нажать «Отправить».</p>
+      </div>
+    </form>
+  </section>
+
   <section class="contact" id="contact" aria-labelledby="contact-title">
     <div>
       <p class="kicker">контакт</p>
       <h2 id="contact-title">Напиши — обсудим сайт.</h2>
       <p class="lead">Отвечаю в Telegram. Пришли ссылку на то, что нравится, и пару слов о задаче — скажу по срокам.</p>
+      <p class="contact-mail">Почта: <span class="email">pepsemen2009@gmail.com</span></p>
     </div>
     <!-- Заглушка: замени https://t.me/ на ссылку своего Telegram, например https://t.me/твой_ник -->
     <a class="btn btn-primary" href="https://t.me/" target="_blank" rel="noopener">Telegram →</a>
@@ -471,6 +545,26 @@
 <script>
   // Год в подвале всегда текущий.
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Форма заявки: собираем поля в готовое письмо и открываем почтовую программу.
+  const requestForm = document.getElementById('request-form');
+
+  function buildMailto(form) {
+    const data = new FormData(form);
+    const name = String(data.get('name') || '').trim();
+    const contact = String(data.get('contact') || '').trim();
+    const task = String(data.get('task') || '').trim();
+    const subject = 'Заявка с сайта' + (name ? ': ' + name : '');
+    const body = 'Имя: ' + name + '\nКонтакт: ' + contact + '\n\nЧто нужно:\n' + task;
+    return 'mailto:pepsemen2009@gmail.com'
+      + '?subject=' + encodeURIComponent(subject)
+      + '&body=' + encodeURIComponent(body);
+  }
+
+  requestForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    window.location.href = buildMailto(requestForm);
+  });
 </script>
 
 </body>
