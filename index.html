@@ -75,6 +75,7 @@
     transition: color .25s ease;
   }
   .top-link:hover { color: var(--accent); }
+  .menu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 
   /* ---- Первый экран ---- */
   .hero { padding: clamp(40px, 6vw, 88px) 0 clamp(32px, 4vw, 56px); }
@@ -341,14 +342,17 @@
 
 <header class="topbar wrap">
   <a class="site-name" href="#top">Семён</a>
-  <a class="top-link" href="#contact">написать →</a>
+  <nav class="menu" aria-label="Разделы сайта">
+    <a class="top-link" href="works.html">работы</a>
+    <a class="top-link" href="#contact">написать →</a>
+  </nav>
 </header>
 
 <main class="wrap">
 
   <header class="hero">
     <p class="kicker">сайты · лендинги · боты</p>
-    <h1>Семён <br>сайты под запуск</h1>
+    <h1>сайты под запуск</h1>
     <p class="lead">Собираю одностраничники: оффер, структура, заявки. Этот сайт собрал сам — в DeepSeek Harness.</p>
     <div class="actions">
       <a class="btn btn-primary" href="#works">Смотреть работы</a>
