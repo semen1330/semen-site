@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+*.env
 *.pem
 *.key
 *.p12
@@ -11,6 +12,10 @@
 *.keystore
 *.secret
 *.token
+credentials*.json
+.netrc
+# имя рабочего ключа этого сайта — на случай, если его случайно скопируют в папку
+semen_site*
 id_*
 .ssh/
 secrets/
