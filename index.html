@@ -118,6 +118,25 @@
   .btn-ghost { border-color: var(--line); color: var(--fg); }
   .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
 
+  /* Кнопка контакта: крупнее и с мягким жёлтым ореолом, чтобы её было видно издалека. */
+  .btn-contact {
+    padding: 18px 28px;
+    font-size: 17px;
+    font-weight: 700;
+    box-shadow: 0 0 0 6px rgba(255, 209, 102, .14);
+    transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
+  }
+  .btn-contact:hover { box-shadow: 0 0 0 9px rgba(255, 209, 102, .20); }
+  .btn-icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   /* ---- Секции ---- */
   .section { padding: clamp(40px, 5.5vw, 76px) 0; border-top: 1px solid var(--line); }
   .section-head {
@@ -188,6 +207,20 @@
   }
   .work h3 { margin: 8px 8px 4px; font-size: 18px; line-height: 1.35; letter-spacing: -.01em; }
   .work .note { margin: 0 8px; color: var(--muted); font-size: 14px; }
+
+  /* Ссылка на страницу со всеми работами — под двумя карточками, в стиле подписей ветки B */
+  .works-all {
+    display: inline-block;
+    margin-top: 24px;
+    color: var(--accent);
+    font: 600 13px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 209, 102, .35);
+    transition: border-color .25s ease;
+  }
+  .works-all:hover { border-color: var(--accent); }
 
   /* ---- Направления ---- */
   .services {
@@ -332,7 +365,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .btn, .work, .shot, .shot img, .service, .site-name, .top-link { transition: none; }
+    .btn, .work, .shot, .shot img, .service, .site-name, .top-link, .works-all { transition: none; }
     .btn:hover, .work:hover, .service:hover { transform: none; }
     .shot:hover img { transform: none; }
   }
@@ -352,7 +385,7 @@
 
   <header class="hero">
     <p class="kicker">сайты · лендинги · боты</p>
-    <h1>сайты под запуск</h1>
+    <h1>сайты, которые приводят заявки</h1>
     <p class="lead">Собираю одностраничники: оффер, структура, заявки. Этот сайт собрал сам — в DeepSeek Harness.</p>
     <div class="actions">
       <a class="btn btn-primary" href="#works">Смотреть работы</a>
@@ -387,6 +420,8 @@
         <p class="note">Связка «страница + Telegram-бот» в одном стиле.</p>
       </article>
     </div>
+
+    <a class="works-all" href="works.html">все работы →</a>
   </section>
 
   <section class="section" id="services" aria-labelledby="services-title">
@@ -536,7 +571,13 @@
       <p class="contact-mail">Почта: <span class="email">pepsemen2009@gmail.com</span></p>
     </div>
     <!-- Заглушка: замени https://t.me/ на ссылку своего Telegram, например https://t.me/твой_ник -->
-    <a class="btn btn-primary" href="https://t.me/" target="_blank" rel="noopener">Telegram →</a>
+    <a class="btn btn-primary btn-contact" href="https://t.me/" target="_blank" rel="noopener">
+      <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/>
+        <path d="m21.854 2.147-10.94 10.939"/>
+      </svg>
+      Написать в Telegram
+    </a>
   </section>
 
 </main>
