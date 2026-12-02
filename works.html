@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0d12">
-<meta name="description" content="Работы Семёна: лендинги BotFlow и «Ботлендинг» — скриншоты и короткое описание, что внутри.">
+<meta name="description" content="Работы Семёна: лендинги BotFlow и Botlanding — скриншоты и короткое описание, что внутри.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Семён — работы</title>
 <!--
@@ -176,9 +176,20 @@
     text-transform: uppercase;
   }
 
+  /* Ссылки под карточкой: сначала кейс, ниже — скриншот целиком */
+  .work-links { display: grid; gap: 10px; justify-items: start; margin: 16px 8px 0; }
+  .work-link {
+    color: var(--accent);
+    font: 600 13px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 209, 102, .35);
+    transition: border-color .25s ease;
+  }
+  .work-link:hover { border-color: var(--accent); }
   .more {
     display: inline-block;
-    margin: 16px 8px 0;
     color: var(--accent);
     font-size: 15px;
     text-decoration: none;
@@ -244,7 +255,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .btn, .work, .site-name, .top-link, .more, footer a { transition: none; }
+    .btn, .work, .site-name, .top-link, .more, .work-link, footer a { transition: none; }
     .btn:hover, .work:hover { transform: none; }
   }
 </style>
@@ -281,21 +292,27 @@
         <h2>Telegram-боты и сайты для твоего бизнеса — за 20 минут</h2>
         <p class="note">Светлый лендинг: оффер в первом экране, кнопка «Заказать в Telegram», ссылка на примеры и блок с цифрами. Справа — макет интерфейса и плашка «Бот онлайн».</p>
         <p class="tags">лендинг · telegram-бот · светлая тема</p>
-        <a class="more" href="assets/botflow.webp" target="_blank" rel="noopener">Открыть скриншот целиком →</a>
+        <div class="work-links">
+          <a class="work-link" href="works/1.html">Подробнее о работе →</a>
+          <a class="more" href="assets/botflow.webp" target="_blank" rel="noopener">Открыть скриншот целиком →</a>
+        </div>
       </article>
 
       <article class="work">
         <div class="shot">
           <span class="ph" aria-hidden="true">скриншот</span>
           <img src="assets/botlending.webp"
-               alt="Ботлендинг — тёмный первый экран: заголовок «Лендинг, который приводит клиентов, и бот, который их встречает» и макет переписки с заявкой"
+               alt="Botlanding — тёмный первый экран: заголовок «Лендинг, который приводит клиентов, и бот, который их встречает» и макет переписки с заявкой"
                width="1903" height="921" loading="lazy" decoding="async" onerror="this.remove()">
         </div>
-        <p class="brand">02 · Ботлендинг</p>
+        <p class="brand">02 · Botlanding</p>
         <h2>Лендинг, который приводит клиентов, и бот, который их встречает</h2>
         <p class="note">Тёмная страница со своим меню: «Главная», «Telegram-боты», «Цены», «Портфолио», «Контакты». В центре — макет переписки: заявка с сайта приходит в чат бота, там же ответ клиенту.</p>
         <p class="tags">лендинг · telegram-бот · тёмная тема</p>
-        <a class="more" href="assets/botlending.webp" target="_blank" rel="noopener">Открыть скриншот целиком →</a>
+        <div class="work-links">
+          <a class="work-link" href="works/2.html">Подробнее о работе →</a>
+          <a class="more" href="assets/botlending.webp" target="_blank" rel="noopener">Открыть скриншот целиком →</a>
+        </div>
       </article>
     </div>
   </section>
