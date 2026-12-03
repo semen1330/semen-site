@@ -161,6 +161,8 @@
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   }
   .work {
+    display: flex;
+    flex-direction: column;
     padding: 12px 12px 20px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
@@ -221,7 +223,8 @@
   }
   .link-mono:hover { border-color: var(--accent); }
   .works-all { margin-top: 24px; }
-  .work-link { margin: 12px 8px 0; }
+  /* Ссылка прижата к низу карточки: карточки в ряду одной высоты, подписи на одной линии */
+  .work-link { margin: auto 8px 0; padding-top: 12px; align-self: flex-start; }
 
   /* ---- Направления ---- */
   .services {
