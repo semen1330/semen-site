@@ -25,5 +25,11 @@ secrets/
 Thumbs.db
 desktop.ini
 
+# Рабочий мусор: браузерные профили для скриншотов, превью, архив картинок
+tmp/
+assets-old/
+preview-*.png
+*-live.png
+
 # Архивы
 *.zip
